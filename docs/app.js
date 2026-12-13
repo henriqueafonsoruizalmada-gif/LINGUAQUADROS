@@ -144,6 +144,59 @@ function nextStory(i) {
   const ids = matching().filter((id) => genre(id) === genre(i));
   return ids.length ? ids[(ids.indexOf(i) + 1) % ids.length] : matching()[0];
 }
+let query = "";
+const normalizeTitle = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+const titles = books.map((b) => b.slice(0, 2).map(normalizeTitle));
+function setupSearch() {
+  const input = $("#search");
+  const cards = [...document.querySelectorAll(".card")];
+  const rails = [...document.querySelectorAll(".rail")];
+  input.value = query;
+  const update = () => {
+    query = input.value;
+    const terms = normalizeTitle(query).split(" ").filter(Boolean);
+    const active = Boolean(query.trim());
+    main.classList.toggle("searching", active);
+    $("#clear").hidden = !query;
+    let count = 0;
+    for (const card of cards) {
+      const names = titles[card.dataset.book];
+      card.hidden =
+        active &&
+        (!terms.length ||
+          !terms.every((term) => names.some((name) => name.includes(term))));
+      if (!card.hidden) count++;
+    }
+    for (const rail of rails) {
+      const size = rail.querySelectorAll(".card:not([hidden])").length;
+      rail.hidden = !size;
+      rail.querySelector("small").textContent = size;
+    }
+    $("#total").textContent =
+      count +
+      " " +
+      (count === 1 ? t("história", "story") : t("histórias", "stories"));
+    $("#empty").hidden = count !== 0;
+  };
+  input.oninput = update;
+  $("#clear").onclick = () => {
+    input.value = "";
+    update();
+    input.focus();
+  };
+  input.onkeydown = (e) => {
+    if (e.key === "Escape") $("#clear").click();
+    if (e.key === "Enter" && !e.isComposing) input.blur();
+  };
+  update();
+}
 function home() {
   const ids = matching();
   const i = ids.includes(data.last) ? data.last : ids[0],
@@ -156,9 +209,14 @@ function home() {
     ...books.slice(0, 8).map((b, i) => ["genre" + i, b[2 + data.lang]]),
   ];
   main.innerHTML = `<nav class="levels" aria-label="${t("Nível de inglês", "English level")}">${levels.map(([key, pt, en, desc]) => `<button data-level="${key}" aria-pressed="${key === (data.level || "all")}">${t(pt, en)}<span>${desc || t("Acervo completo", "Full library")}</span></button>`).join("")}</nav>
+ <div role="search" class="searchbox">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+ <input id="search" type="search" enterkeyhint="search" aria-label="${t("Buscar título em português ou inglês", "Search titles in Portuguese or English")}" placeholder="${t("Buscar título em português ou inglês", "Search titles in English or Portuguese")}">
+ <button id="clear" aria-label="${t("Limpar busca", "Clear search")}" hidden>×</button></div>
  <section class="hero"><div class="intro"><small>${n < lengthOf(i) && i === data.last ? t("Continue lendo", "Keep reading") : t("Destaque", "Featured")} &nbsp; / &nbsp; ${b[4]} · ${b[2 + data.lang]}</small><h1>${title(i)}</h1><p>${b[1 - data.lang]}</p><a class="btn cta" href="#read/${i}/${n % lengthOf(i)}">${n > 0 && n < lengthOf(i) ? t("Continuar", "Continue") : t("Ler agora", "Read now")} →</a></div><div class="cover">${art(i)}</div></section>
- <div class=row><h2 aria-live=polite>${ids.length} ${t("histórias", "stories")}</h2><a href="#words" id=wordlink>${t("Vocabulário", "Vocabulary")} · ${data.words.filter((k) => ids.includes(+k.split("-")[0])).length}</a></div>
+ <div class=row><h2 id=total aria-live=polite>${ids.length} ${t("histórias", "stories")}</h2><a href="#words" id=wordlink>${t("Vocabulário", "Vocabulary")} · ${data.words.filter((k) => ids.includes(+k.split("-")[0])).length}</a></div>
  <div class=filters>${filters.map(([k, v]) => `<button data-f="${k}" aria-pressed="${k === filter}" class="${k === filter ? "active" : ""}">${v}</button>`).join("")}</div>
+ <p id=empty hidden>${t("Nenhum título encontrado. Tente outra palavra ou selecione Todas para buscar no acervo completo.", "No titles found. Try another word or select All to search the entire library.")}</p>
  ${[...new Set(ids.map(genre))]
    .map((g) => {
      const row = ids.filter((id) => genre(id) === g);
@@ -171,7 +229,7 @@ function home() {
      const b = books[i],
        pos = data.progress[i] || 0,
        count = lengthOf(i);
-     return `<a class=card data-book="${i}" data-cefr="${b[4]}" href="#read/${i}/${pos % count}">${art(i).replace("</div>", `<small>${b[4]} · ${format(i) === "comic" ? "HQ" : "MANGA"}</small></div>`)}<h3>${title(i)}</h3><p>${b[2 + data.lang]} · ${pos === count ? t("Lido", "Read") : pos ? pos + 1 + "/" + count : count + t(" quadros", " panels")}</p></a>`;
+     return `<a class=card data-book="${i}" data-cefr="${b[4]}" href="#read/${i}/${pos % count}">${art(i).replace("</div>", `<small>${b[4]} · ${format(i) === "comic" ? "HQ" : "MANGA"}</small></div>`)}<h3>${title(i)}</h3><p class=alternate>${b[1 - data.lang]}</p><p>${b[2 + data.lang]} · ${pos === count ? t("Lido", "Read") : pos ? pos + 1 + "/" + count : count + t(" quadros", " panels")}</p></a>`;
    })
    .join("")}</div></section>`;
    })
@@ -189,6 +247,7 @@ function home() {
  }</details>
  <details><summary>${t("Outras obras e páginas pessoais", "Other works and personal pages")}</summary><p><a href="https://www.harrypotter.com/">Harry Potter ↗</a> · <a href="https://www.tolkienestate.com/">${t("O Senhor dos Anéis", "The Lord of the Rings")} ↗</a></p><p>${t("Links oficiais. Para ler suas próprias páginas, escolha imagens autorizadas em ordem numérica. Elas ficam só neste aparelho, sem tradução automática.", "Official links. Choose authorized images in numerical order. They stay on this device, without automatic translation.")}</p><input type=file id=files multiple accept="image/png,image/jpeg,image/webp"></details>
  <footer>${t("Níveis de leitura estimados. A dificuldade considera o vocabulário e a estrutura das frases.", "Reading levels are estimates based on vocabulary and sentence structure.")}</footer>`;
+  setupSearch();
   $(".levels").onclick = (e) => {
     const key = e.target.closest("button")?.dataset.level;
     if (!key) return;
@@ -373,6 +432,7 @@ function quiz(i) {
   ask();
 }
 function render() {
+  main.classList.remove("searching");
   window.speechSynthesis?.cancel();
   document.documentElement.lang = t("pt-BR", "en");
   $("#lang").textContent = t("PT → EN", "EN → PT");
@@ -412,7 +472,7 @@ onhashchange = render;
 onkeydown = (e) => {
   if (
     !$("#continuous")?.open &&
-    e.target.tagName !== "SELECT" &&
+    !e.target.matches("select,input") &&
     ["ArrowLeft", "ArrowRight"].includes(e.key)
   ) {
     const dir = e.key === "ArrowLeft" ? -1 : 1;

@@ -26,6 +26,25 @@ with sync_playwright() as pw:
     verify('')
     assert p.locator('.rail').count()==8
     assert p.locator('.rail').evaluate_all('(ns)=>ns.every(n=>n.querySelectorAll(".card").length===20)')
+    search=p.locator('#search')
+    search.fill('  SKY   library ')
+    assert p.locator('.card:visible').count()==1
+    assert p.is_visible('[data-book="1"]')
+    p.click('#lang')
+    search.fill('biblioteca do CEU')
+    assert p.is_visible('[data-book="1"]')
+    assert 'A biblioteca do céu' in p.inner_text('.card:visible')
+    level('advanced')
+    assert p.is_visible('#empty')
+    level('all')
+    assert p.is_visible('[data-book="1"]')
+    p.locator('.card:visible').click()
+    p.click('.reader a.btn')
+    p.wait_for_selector('#search')
+    assert search.input_value()=='biblioteca do CEU'
+    p.click('#clear')
+    assert p.locator('.card:visible').count()==160
+    p.click('#lang')
     p.locator('[data-dir="1"]').first.click()
     p.wait_for_function("document.querySelector('.shelf').scrollLeft>1")
     p.click('[data-f=manga]')
