@@ -6,14 +6,14 @@
     "Fantasy",
     "A2",
     [
-      "Grandma is waiting for her medicine. I have to cross the river before dark.",
-      "Vovó está esperando o remédio dela. Tenho que atravessar o rio antes de escurecer.",
+      "“Grandma is waiting for her medicine. I have to cross the river before dark.”",
+      "“Vovó está esperando o remédio dela. Tenho que atravessar o rio antes de escurecer.”",
       "before dark",
       "antes de escurecer"
     ],
     [
-      "My compass points to the bridge. But where is the path?",
-      "Minha bússola aponta para a ponte. Mas onde está o caminho?",
+      "“My compass points to the bridge. But where is the path?”",
+      "“Minha bússola aponta para a ponte. Mas onde está o caminho?”",
       "points to",
       "aponta para"
     ],
@@ -24,8 +24,8 @@
       "colinas"
     ],
     [
-      "That is no rock. A giant is asleep on the bridge!",
-      "Aquilo não é uma pedra. Um gigante está dormindo na ponte!",
+      "“That is no rock. A giant is asleep on the bridge!”",
+      "“Aquilo não é uma pedra. Um gigante está dormindo na ponte!”",
       "asleep",
       "dormindo"
     ],
@@ -42,14 +42,14 @@
       "gritar"
     ],
     [
-      "“Good morning,” I whisper. He smiles and lets me cross.",
-      "“Bom dia”, sussurro. Ele sorri e me deixa atravessar.",
+      "“Good morning,” I whisper. “Good morning, little one!” He smiles and lets me cross.",
+      "“Bom dia”, sussurro. “Bom dia, pequena!” Ele sorri e me deixa atravessar.",
       "lets me",
       "me deixa"
     ],
     [
-      "On the other side, Grandma takes her medicine. “Did you say thank you?” she asks.",
-      "Do outro lado, vovó toma o remédio. “Você agradeceu?”, ela pergunta.",
+      "On the other side, Grandma takes her medicine. “Did you say thank you?” she asks. “Oh! I forgot!”",
+      "Do outro lado, vovó toma o remédio. “Você agradeceu?”, ela pergunta. “Ah! Esqueci!”",
       "other side",
       "outro lado"
     ],
@@ -341,8 +341,8 @@
       "fraco"
     ],
     [
-      "I ask my robot to save each piece instead of starting over every time.",
-      "Peço ao meu robô que salve cada trecho em vez de recomeçar a cada vez.",
+      "“Save each piece instead of starting over,” I tell my robot. “I can do that!”",
+      "“Salve cada trecho em vez de recomeçar”, peço ao meu robô. “Isso eu consigo fazer!”",
       "starting over",
       "recomeçar"
     ],
