@@ -1,6 +1,6 @@
 # LínguaQuadros
 
-[Endereço previsto após a publicação](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
+[Abrir LínguaQuadros no GitHub Pages](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
 
 Escolha uma capa no carrossel. Use EN para praticar sem tradução, EN + PT-BR para comparar as frases, ou Português (BR) para começar pelo idioma familiar. Salve expressões para revisá-las na estante. As setas do teclado também mudam de quadro.
 
