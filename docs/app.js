@@ -138,19 +138,28 @@ function reader(i, j) {
   data.progress[i] = j;
   save();
   main.innerHTML = `<section class=reader><div class=row><a href="#" class=btn>← ${t("Estante", "Shelf")}</a><small>${b[4]} · ${j + 1} / 3</small></div><h2>${title(i)}</h2>
- <div class=row><select aria-label="${t("Idioma de leitura", "Reading language")}" id=mode><option value=both>EN + PT-BR</option><option value=en>English</option><option value=pt>Português (BR)</option></select>${button("audio", "▷ " + t("Ouvir", "Listen"))}</div>
- <article class=panel>${art(i, j)}<div class=text><p class=caption lang="${data.mode === "pt" ? "pt-BR" : "en"}">${p[data.mode === "pt" ? 1 : 0]}</p>${data.mode === "both" ? "" : button("show", t("Ver tradução", "Show translation"))}<p id=translation ${data.mode === "both" ? "" : "hidden"}>${p[data.mode === "pt" ? 0 : 1]}</p></div></article>
+ <div class=row><strong id=caption-label>${t("Legendas", "Captions")}</strong>${button("audio", "▷ " + t("Ouvir", "Listen"))}</div>
+ <div id=mode role=group aria-labelledby=caption-label>
+ ${[["both",t("Ambos","Both")],["pt","Português (BR)"],["en","English"]].map(([value,label])=>`<button data-mode="${value}" aria-pressed="${data.mode===value}">${label}</button>`).join("")}
+ </div>
+ <article class=panel>${art(i, j)}<div class=text><p class=caption lang="${data.mode === "pt" ? "pt-BR" : "en"}">${p[data.mode === "pt" ? 1 : 0]}</p>${data.mode === "both" ? "" : button("show", t("Ver tradução", "Show translation"))}<p id=translation lang="${data.mode === "pt" ? "en" : "pt-BR"}" ${data.mode === "both" ? "" : "hidden"}>${p[data.mode === "pt" ? 0 : 1]}</p></div></article>
  <div class=row><button id=prev ${j ? "" : "disabled"}>← ${t("Voltar", "Back")}</button><button class=solid id=next>${j < 2 ? t("Próximo", "Next") : t("Revisar", "Review")} →</button></div>
  <div class=note><small>${t("Expressão do quadro", "Panel vocabulary")}</small><p class=word><b>${p[2]}</b> · ${p[3]}</p></div><div class=tools>${button("term", "▷ " + p[2])}${button("save", "")}</div></section>`;
-  $("#mode").value = data.mode;
-  $("#mode").onchange = (e) => {
-    data.mode = e.target.value;
+  $("#mode").onclick = (e) => {
+    const mode = e.target.dataset.mode;
+    if (!mode) return;
+    window.speechSynthesis?.cancel();
+    data.mode = mode;
     reader(i, j);
+    $('#mode [aria-pressed=true]').focus({preventScroll:true});
   };
   if ($("#show"))
     $("#show").onclick = (e) => {
-      $("#translation").hidden = false;
-      e.target.hidden = true;
+      const line = $("#translation");
+      line.hidden = !line.hidden;
+      e.target.textContent = line.hidden
+        ? t("Ver tradução", "Show translation")
+        : t("Ocultar tradução", "Hide translation");
     };
   $("#audio").onclick = () =>
     data.mode === "pt" ? speak(p[1], "pt-BR") : speak(p[0]);

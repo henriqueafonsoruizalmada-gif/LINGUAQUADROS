@@ -2,7 +2,7 @@
 
 [Abrir LínguaQuadros no GitHub Pages](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
 
-Escolha uma capa no carrossel. Use EN para praticar sem tradução, EN + PT-BR para comparar as frases, ou Português (BR) para começar pelo idioma familiar. Salve expressões para revisá-las na estante. As setas do teclado também mudam de quadro.
+Escolha uma capa no carrossel. Em Legendas, use English para praticar sem tradução, Ambos para comparar as frases, ou Português (BR) para começar pelo idioma familiar. Salve expressões para revisá-las na estante. As setas do teclado também mudam de quadro.
 
 Oito histórias de três quadros com arte gerada por IA e textos bilíngues. Quatro HQs em cores e quatro histórias originais em estilo mangá, com leitura sequencial da esquerda para a direita. Níveis A1, A2 e B1 indicativos. O curioso caso de Benjamin Button é uma adaptação livre do conto de 1922 de F. Scott Fitzgerald, com texto e tradução novos. As demais histórias são originais. Harry Potter e O Senhor dos Anéis têm links para os sites oficiais, sem reprodução das obras. A seção de páginas pessoais aceita arquivos JPG, PNG e WebP autorizados em ordem de nome, sem envio ao servidor, OCR ou tradução.
 

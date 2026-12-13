@@ -336,3 +336,20 @@ a:focus-visible {
     align-self: flex-start;
   }
 }
+#mode {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #bbb8af;
+  border-radius: 28px;
+}
+#mode button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 6px;
+  border: none;
+}
+#mode button[aria-pressed="true"] {
+  background: #172032;
+  color: white;
+}

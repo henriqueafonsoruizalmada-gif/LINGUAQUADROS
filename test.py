@@ -24,9 +24,19 @@ with sync_playwright() as pw:
    p.wait_for_selector('.caption')
    assert p.evaluate('document.body.scrollWidth<=innerWidth')
    if j==0:
-    p.select_option('#mode','en')
+    if i:
+     assert p.is_visible('[data-mode=en][aria-pressed=true]')
+    for mode in ['pt','both','en']:
+     p.click('[data-mode='+mode+']')
+     assert p.locator('.caption').get_attribute('lang')==('pt-BR' if mode=='pt' else 'en')
+     assert p.is_visible('#translation')==(mode=='both')
+    if not i:
+     p.reload()
+     p.wait_for_selector('[data-mode=en][aria-pressed=true]')
     p.click('#show')
     assert p.is_visible('#translation')
+    p.click('#show')
+    assert not p.is_visible('#translation')
     p.click('#save')
    p.click('#next')
   p.wait_for_selector('.quiz')
