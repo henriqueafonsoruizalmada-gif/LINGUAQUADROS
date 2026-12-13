@@ -1,19 +1,37 @@
 import { books } from "./books.js";
 const $ = (s) => document.querySelector(s),
   main = $("main");
-const data = JSON.parse(localStorage.getItem("lq1") || "null") || {
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem("lq1"));
+  } catch {
+    return null;
+  }
+}
+const data = load() || {
   lang: 0,
   mode: "both",
   words: [],
   progress: {},
 };
-const save = () => localStorage.setItem("lq1", JSON.stringify(data));
+const save = () => {
+  try {
+    localStorage.setItem("lq1", JSON.stringify(data));
+  } catch {
+    if (!$("#temporary"))
+      document.body.insertAdjacentHTML(
+        "afterbegin",
+        '<small id="temporary">Sessão temporária · Temporary session</small>',
+      );
+  }
+};
+const sheets = ["tales.png", "manga.png"];
 const t = (pt, en) => (data.lang ? en : pt);
 let filter = "all",
   local = [],
   localIndex = 0;
 const art = (i, j = 0) =>
-  `<div class="art" role="img" aria-label="${books[i][5 + j][data.lang ? 0 : 1]}" style="--sheet:url(${i < 4 ? "tales" : "manga"}.png);--x:${0.5 + j * 49.5}%;--y:${0.35 + (i % 4) * 33.1}%"></div>`;
+  `<div class="art" role="img" aria-label="${books[i][5 + j][data.lang ? 0 : 1]}" style="--sheet:url(${sheets[i < 4 ? 0 : 1]});--x:${0.5 + j * 49.5}%;--y:${0.35 + (i % 4) * 33.1}%"></div>`;
 const button = (id, s) => `<button id="${id}">${s}</button>`;
 const title = (i) => books[i][data.lang];
 function speak(line, lang = "en-US") {

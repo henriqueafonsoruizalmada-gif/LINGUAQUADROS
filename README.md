@@ -1,6 +1,6 @@
 # LínguaQuadros
 
-[Leia em inglês e português](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
+[Endereço previsto após a publicação](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
 
 Escolha uma capa no carrossel. Use EN para praticar sem tradução, EN + PT-BR para comparar as frases, ou Português (BR) para começar pelo idioma familiar. Salve expressões para revisá-las na estante. As setas do teclado também mudam de quadro.
 
@@ -13,3 +13,5 @@ A voz depende dos idiomas instalados e do serviço de síntese do navegador. O p
 Execute `python3 -m http.server 8071 --directory docs` e abra http://localhost:8071/. Para testar, use Python com Playwright e Chromium instalado em /usr/bin/chromium e rode `python3 test.py`. Para a versão pública, configure URL com o endereço completo incluindo a barra final.
 
 Os textos estão em docs/books.js, a interface em docs/app.js e docs/style.css. Cada folha de ilustrações contém quatro linhas de três cenas, apresentadas por posicionamento CSS. O site estático é publicado na raiz da branch gh-pages a partir da árvore docs da main.
+
+Para criar uma cópia HTML independente com imagens embutidas, execute `python3 standalone.py LinguaQuadros.html`. A abertura de arquivos locais e a persistência dependem do navegador.
