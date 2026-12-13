@@ -353,3 +353,116 @@ a:focus-visible {
   background: #172032;
   color: white;
 }
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.levels button {
+  border-radius: 14px;
+  padding: 12px 6px;
+  font-size: 16px;
+}
+.levels span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.levels button[aria-pressed="true"] {
+  background: #172032;
+  color: white;
+}
+.levels button[aria-pressed="true"] span {
+  color: #ffad76;
+}
+@media (max-width: 650px) {
+  .levels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .levels button {
+    font-size: 14px;
+  }
+}
+.rail {
+  border-top: 1px solid #dad3c2;
+  padding-bottom: 8px;
+}
+.rail .row {
+  margin-top: 15px;
+}
+.rail h2 small {
+  letter-spacing: 0;
+  color: #996043;
+}
+.rail .tools {
+  flex-wrap: nowrap;
+}
+#wordlink {
+  font-size: 14px;
+}
+.steps {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.steps a {
+  flex: 1;
+  padding: 10px 0;
+}
+.steps a::after {
+  content: "";
+  display: block;
+  height: 5px;
+  border-radius: 8px;
+  background: #d9d5c9;
+}
+.steps .filled::after {
+  background: #172032;
+}
+.steps a[aria-current]::after {
+  background: #c13b1a;
+}
+.panel {
+  margin-top: 0;
+}
+.rail .card h3,
+.hero h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .rail h2 {
+    font-size: 22px;
+  }
+  .rail .tools button {
+    padding: 9px 11px;
+  }
+}
+#continuous {
+  padding: 12px 0 10px;
+}
+#continuous summary {
+  font-size: 15px;
+}
+.passage {
+  border-top: 1px solid #ccc4b2;
+  padding: 10px 0;
+}
+.passage .row {
+  margin: 0;
+}
+.passage p {
+  font: 21px/1.55 Georgia;
+  margin: 10px 0;
+}
+.passage p.second {
+  font: 16px/1.5 system-ui;
+  color: #424c5a;
+}
+.story {
+  padding: 16px 0;
+}
+.panel .text .caption {
+  line-height: 1.43;
+}

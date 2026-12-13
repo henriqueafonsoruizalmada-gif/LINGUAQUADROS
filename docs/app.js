@@ -25,13 +25,55 @@ const save = () => {
       );
   }
 };
-const sheets = ["tales.png", "manga.png"];
+// The original three panels are now embedded in longer stories.
+if (!data.catalogVersion) {
+  const remap = (i, j) => (i === 2 ? [0, 4, 7] : [1, 3, 6])[j] ?? 0;
+  data.words = data.words.map((key) => {
+    const [i, j] = key.split("-").map(Number);
+    return i + "-" + remap(i, j);
+  });
+  for (const i of Object.keys(data.progress))
+    data.progress[i] = data.progress[i] === 3 ? 9 : remap(+i, data.progress[i]);
+  data.catalogVersion = 2;
+  save();
+}
+const sheets = ["tales.webp", "manga.webp"];
 const t = (pt, en) => (data.lang ? en : pt);
-let filter = "all",
+let filter = data.filter || "all",
   local = [],
   localIndex = 0;
-const art = (i, j = 0) =>
-  `<div class="art" role="img" aria-label="${books[i][5 + j][data.lang ? 0 : 1]}" style="--sheet:url(${sheets[i < 4 ? 0 : 1]});--x:${0.5 + j * 49.5}%;--y:${0.35 + (i % 4) * 33.1}%"></div>`;
+const covers = [
+  "atlas0.webp",
+  "atlas1.webp",
+  "atlas2.webp",
+  "atlas3.webp",
+  "atlas4.webp",
+  "atlas5.webp",
+  "atlas6.webp",
+  "atlas7.webp",
+];
+function art(i, j = 0) {
+  const g = genre(i);
+  const slot = i < 8 ? 0 : ((i - 8) % 19) + 1;
+  let sheet = covers[g],
+    x = slot % 4,
+    y = Math.floor(slot / 4),
+    cols = 4,
+    rows = 5;
+  if (i < 8) {
+    sheet = sheets[i < 4 ? 0 : 1];
+    cols = 3;
+    rows = 4;
+    x = (i === 2 ? [0, 0, 0, 0, 1, 1, 1, 2, 2] : [0, 0, 0, 1, 1, 1, 2, 2, 2])[
+      j
+    ];
+    y = i % 4;
+  }
+  const size = 1.045;
+  const offset = (index, count) =>
+    (100 * (index * size + (size - 1) / 2)) / (count * size - 1);
+  return `<div class="art" role="img" aria-label="${title(i).replaceAll('"', "&quot;")}" style="--sheet:url(${sheet});background-size:${cols * size * 100}% ${rows * size * 100}%;--x:${offset(x, cols)}%;--y:${offset(y, rows)}%"></div>`;
+}
 const button = (id, s) => `<button id="${id}">${s}</button>`;
 const title = (i) => books[i][data.lang];
 function speak(line, lang = "en-US") {
@@ -52,15 +94,91 @@ function speak(line, lang = "en-US") {
   };
   speechSynthesis.speak(u);
 }
+const levels = [
+  ["all", "Todas", "All", ""],
+  ["basic", "Básico", "Basic", "A1 · A2"],
+  ["middle", "Intermediário", "Intermediate", "B1 · B2"],
+  ["advanced", "Avançado", "Advanced", "C1"],
+];
+const group = (b) => ({ A: "basic", B: "middle", C: "advanced" })[b[4][0]];
+const lengthOf = (i) => books[i].length - 5;
+const sources = [
+  "F. Scott Fitzgerald · The Curious Case of Benjamin Button",
+  "Esopo · The Tortoise and the Hare",
+  "Esopo · The Lion and the Mouse",
+  "Esopo · The Crow and the Pitcher",
+  "Esopo · The Fox and the Grapes",
+  "Esopo · The Ant and the Grasshopper",
+  "Esopo · The Town Mouse and the Country Mouse",
+  "Hans Christian Andersen · The Ugly Duckling",
+  "Hans Christian Andersen · The Emperor’s New Clothes",
+  "Little Red Riding Hood",
+  "Cinderella",
+  "Lewis Carroll · Alice’s Adventures in Wonderland",
+  "Carlo Collodi · Pinocchio",
+  "J. M. Barrie · Peter Pan",
+  "Herman Melville · Moby-Dick",
+  "Bram Stoker · Dracula",
+  "Mary Shelley · Frankenstein",
+  "Homero · The Odyssey",
+  "Jane Austen · Pride and Prejudice",
+  "Oscar Wilde · The Picture of Dorian Gray",
+];
+function sourceNote(i) {
+  if (genre(i) !== 2) return "";
+  return `<p class="muted">${t("Reconto livre inspirado em", "Freely retold from")} ${sources[i === 2 ? 0 : ((i - 8) % 19) + 1]}</p>`;
+}
+const genre = (i) => (i < 8 ? i : Math.floor((i - 8) / 19));
+const format = (i) => (genre(i) < 4 ? "comic" : "manga");
+const matching = () =>
+  books
+    .map((_, i) => i)
+    .filter(
+      (i) =>
+        (!data.level ||
+          data.level === "all" ||
+          group(books[i]) === data.level) &&
+        ["all", format(i), "genre" + genre(i)].includes(filter),
+    );
+function nextStory(i) {
+  const ids = matching().filter((id) => genre(id) === genre(i));
+  return ids.length ? ids[(ids.indexOf(i) + 1) % ids.length] : matching()[0];
+}
 function home() {
-  const i = data.last ?? 0,
+  const ids = matching();
+  const i = ids.includes(data.last) ? data.last : ids[0],
     b = books[i],
     n = data.progress[i] ?? 0;
-  main.innerHTML = `<section class="hero"><div class="intro"><small>${n < 3 && data.last != null ? t("Continue lendo", "Keep reading") : t("Destaque", "Featured")} &nbsp; / &nbsp; ${b[4]} · ${b[2 + data.lang]}</small><h1>${title(i)}</h1><p>${b[1 - data.lang]}</p><a class="btn cta" href="#read/${i}/${n % 3}">${n > 0 && n < 3 ? t("Continuar", "Continue") : t("Ler agora", "Read now")} →</a></div><div class="cover">${art(i)}</div></section>
- <div class=row><h2>${t("Na estante", "On the shelf")}</h2><div class=tools><button aria-label="${t("Anterior", "Previous")}" id=prev>←</button><button aria-label="${t("Próximo", "Next")}" id=next>→</button></div></div>
- <div class=filters></div><div class=shelf></div>
- <details><summary>${t("Meu vocabulário", "My vocabulary")} · ${data.words.length}</summary>${
+  const filters = [
+    ["all", t("Todos os gêneros", "All genres")],
+    ["comic", t("Quadrinhos", "Comics")],
+    ["manga", t("Mangás", "Manga")],
+    ...books.slice(0, 8).map((b, i) => ["genre" + i, b[2 + data.lang]]),
+  ];
+  main.innerHTML = `<nav class="levels" aria-label="${t("Nível de inglês", "English level")}">${levels.map(([key, pt, en, desc]) => `<button data-level="${key}" aria-pressed="${key === (data.level || "all")}">${t(pt, en)}<span>${desc || t("Acervo completo", "Full library")}</span></button>`).join("")}</nav>
+ <section class="hero"><div class="intro"><small>${n < lengthOf(i) && i === data.last ? t("Continue lendo", "Keep reading") : t("Destaque", "Featured")} &nbsp; / &nbsp; ${b[4]} · ${b[2 + data.lang]}</small><h1>${title(i)}</h1><p>${b[1 - data.lang]}</p><a class="btn cta" href="#read/${i}/${n % lengthOf(i)}">${n > 0 && n < lengthOf(i) ? t("Continuar", "Continue") : t("Ler agora", "Read now")} →</a></div><div class="cover">${art(i)}</div></section>
+ <div class=row><h2 aria-live=polite>${ids.length} ${t("histórias", "stories")}</h2><a href="#words" id=wordlink>${t("Vocabulário", "Vocabulary")} · ${data.words.filter((k) => ids.includes(+k.split("-")[0])).length}</a></div>
+ <div class=filters>${filters.map(([k, v]) => `<button data-f="${k}" aria-pressed="${k === filter}" class="${k === filter ? "active" : ""}">${v}</button>`).join("")}</div>
+ ${[...new Set(ids.map(genre))]
+   .map((g) => {
+     const row = ids.filter((id) => genre(id) === g);
+     const heading = books[g][2 + data.lang];
+     return `<section class=rail><div class=row><h2>${heading} <small>${row.length}</small></h2><div class=tools>
+ <button aria-label="${t("Anterior", "Previous")} · ${heading}" data-dir="-1">←</button>
+ <button aria-label="${t("Próximo", "Next")} · ${heading}" data-dir="1">→</button></div></div>
+ <div class=shelf>${row
+   .map((i) => {
+     const b = books[i],
+       pos = data.progress[i] || 0,
+       count = lengthOf(i);
+     return `<a class=card data-book="${i}" data-cefr="${b[4]}" href="#read/${i}/${pos % count}">${art(i).replace("</div>", `<small>${b[4]} · ${format(i) === "comic" ? "HQ" : "MANGA"}</small></div>`)}<h3>${title(i)}</h3><p>${b[2 + data.lang]} · ${pos === count ? t("Lido", "Read") : pos ? pos + 1 + "/" + count : count + t(" quadros", " panels")}</p></a>`;
+   })
+   .join("")}</div></section>`;
+   })
+   .join("")}
+ <details id=words><summary>${t("Meu vocabulário", "My vocabulary")} · ${data.words.filter((k) => ids.includes(+k.split("-")[0])).length}</summary>${
    data.words
+     .filter((k) => ids.includes(+k.split("-")[0]))
      .map((k) => {
        const [i, j] = k.split("-").map(Number),
          p = books[i][5 + j];
@@ -70,53 +188,42 @@ function home() {
    `<p>${t("Salve expressões durante a leitura.", "Save phrases as you read.")}</p>`
  }</details>
  <details><summary>${t("Outras obras e páginas pessoais", "Other works and personal pages")}</summary><p><a href="https://www.harrypotter.com/">Harry Potter ↗</a> · <a href="https://www.tolkienestate.com/">${t("O Senhor dos Anéis", "The Lord of the Rings")} ↗</a></p><p>${t("Links oficiais. Para ler suas próprias páginas, escolha imagens autorizadas em ordem numérica. Elas ficam só neste aparelho, sem tradução automática.", "Official links. Choose authorized images in numerical order. They stay on this device, without automatic translation.")}</p><input type=file id=files multiple accept="image/png,image/jpeg,image/webp"></details>
- <footer>${t("Oito histórias curtas ilustradas com IA. Benjamin Button é uma adaptação livre do conto de F. Scott Fitzgerald (1922). Demais histórias originais. Níveis de inglês aproximados.", "Eight AI-illustrated short stories. Benjamin Button is freely adapted from the 1922 story by F. Scott Fitzgerald. All other stories are original. English levels are approximate.")}</footer>`;
-  const filters = [
-    ["all", t("Todos", "All")],
-    ["comic", t("Quadrinhos", "Comics")],
-    ["manga", t("Mangás", "Manga")],
-    ...["A1", "A2", "B1"].map((x) => [x, x]),
-    ...books.map((b, i) => ["genre" + i, b[2 + data.lang]]),
-  ];
-  function shelf() {
-    $(".filters").innerHTML = filters
-      .map(
-        ([k, v]) =>
-          `<button data-f="${k}" class="${k === filter ? "active" : ""}">${v}</button>`,
-      )
-      .join("");
-    $(".shelf").innerHTML = books
-      .map((b, i) => {
-        if (
-          !["all", i < 4 ? "comic" : "manga", b[4], "genre" + i].includes(
-            filter,
-          )
-        )
-          return "";
-        const pos = data.progress[i] || 0;
-        return `<a class=card href="#read/${i}/${pos % 3}">${art(i).replace("</div>", `<small>${b[4]} · ${i < 4 ? "HQ" : "MANGA"}</small></div>`)}<h3>${title(i)}</h3><p>${b[2 + data.lang]} · ${pos === 3 ? t("Lido", "Read") : pos ? pos + 1 + "/3" : t("3 quadros", "3 panels")}</p></a>`;
-      })
-      .join("");
-    $(".shelf").scrollLeft = 0;
-  }
-  shelf();
-  $(".filters").onclick = (e) => {
-    if (e.target.dataset.f) {
-      filter = e.target.dataset.f;
-      shelf();
-    }
+ <footer>${t("Níveis de leitura estimados. A dificuldade considera o vocabulário e a estrutura das frases.", "Reading levels are estimates based on vocabulary and sentence structure.")}</footer>`;
+  $(".levels").onclick = (e) => {
+    const key = e.target.closest("button")?.dataset.level;
+    if (!key) return;
+    data.level = key;
+    if (key === "all") data.filter = filter = "all";
+    save();
+    home();
+    $(".levels [aria-pressed=true]").focus({ preventScroll: true });
   };
-  for (const [k, d] of [
-    ["prev", -1],
-    ["next", 1],
-  ])
-    $("#" + k).onclick = () => {
-      const s = $(".shelf");
-      s.scrollBy({
-        left: d * ($(".card").offsetWidth + 16),
-        behavior: "smooth",
-      });
-    };
+  $(".filters").onclick = (e) => {
+    if (!e.target.dataset.f) return;
+    const offset = $(".filters").scrollLeft;
+    data.filter = filter = e.target.dataset.f;
+    save();
+    home();
+    $(".filters").scrollLeft = offset;
+    $(".filters .active").focus({ preventScroll: true });
+  };
+  $("#wordlink").onclick = (e) => {
+    e.preventDefault();
+    $("#words").open = true;
+    $("#words").scrollIntoView();
+  };
+  document.querySelectorAll("[data-dir]").forEach(
+    (el) =>
+      (el.onclick = () => {
+        const shelf = el.closest(".rail").querySelector(".shelf");
+        shelf.scrollBy({
+          left:
+            Number(el.dataset.dir) *
+            (shelf.querySelector(".card").offsetWidth + 16),
+          behavior: "smooth",
+        });
+      }),
+  );
   $("#files").onchange = (e) => {
     local.forEach(URL.revokeObjectURL);
     local = Array.from(e.target.files)
@@ -130,6 +237,27 @@ function home() {
     }
   };
 }
+function fullStory(i) {
+  const pages = books[i].slice(5);
+  const pt = data.mode === "pt";
+  return `<details id=continuous>
+    <summary>${t("Ler a história inteira", "Read the whole story")}</summary>
+    <div class=story>${pages
+      .map(
+        (p, k) => `
+      <div class=passage>
+        <div class=row><a href="#read/${i}/${k}">${t("Quadro", "Panel")} ${k + 1}</a>
+          <button data-audio="${k}">▷ ${t("Ouvir", "Listen")}</button>
+        </div>
+        <p lang="${pt ? "pt-BR" : "en"}">${pt ? p[1] : p[0]}</p>
+        ${data.mode === "both" ? `<p lang="pt-BR" class=second>${p[1]}</p>` : ""}
+      </div>`,
+      )
+      .join("")}
+      <a class="btn solid" href="#quiz/${i}">${t("Revisar expressões", "Review phrases")} →</a>
+    </div>
+  </details>`;
+}
 function reader(i, j) {
   const b = books[i],
     p = b[j + 5],
@@ -137,21 +265,52 @@ function reader(i, j) {
   data.last = i;
   data.progress[i] = j;
   save();
-  main.innerHTML = `<section class=reader><div class=row><a href="#" class=btn>← ${t("Estante", "Shelf")}</a><small>${b[4]} · ${j + 1} / 3</small></div><h2>${title(i)}</h2>
+  main.innerHTML = `<section class=reader><div class=row><a href="#" class=btn>← ${t("Estante", "Shelf")}</a><small>${b[4]} · ${j + 1} / ${lengthOf(i)}</small></div><h2>${title(i)}</h2>${sourceNote(i)}
  <div class=row><strong id=caption-label>${t("Legendas", "Captions")}</strong>${button("audio", "▷ " + t("Ouvir", "Listen"))}</div>
  <div id=mode role=group aria-labelledby=caption-label>
- ${[["both",t("Ambos","Both")],["pt","Português (BR)"],["en","English"]].map(([value,label])=>`<button data-mode="${value}" aria-pressed="${data.mode===value}">${label}</button>`).join("")}
+ ${[
+   ["both", t("Ambos", "Both")],
+   ["pt", "Português (BR)"],
+   ["en", "English"],
+ ]
+   .map(
+     ([value, label]) =>
+       `<button data-mode="${value}" aria-pressed="${data.mode === value}">${label}</button>`,
+   )
+   .join("")}
  </div>
+ ${fullStory(i)}<section id=single>
+ <div class=steps>${b
+   .slice(5)
+   .map(
+     (_, idx) =>
+       `<a aria-label="${t("Quadro", "Panel")} ${idx + 1}" ${idx === j ? 'aria-current="step"' : ""} class="${idx <= j ? "filled" : ""}" href="#read/${i}/${idx}"></a>`,
+   )
+   .join("")}</div>
  <article class=panel>${art(i, j)}<div class=text><p class=caption lang="${data.mode === "pt" ? "pt-BR" : "en"}">${p[data.mode === "pt" ? 1 : 0]}</p>${data.mode === "both" ? "" : button("show", t("Ver tradução", "Show translation"))}<p id=translation lang="${data.mode === "pt" ? "en" : "pt-BR"}" ${data.mode === "both" ? "" : "hidden"}>${p[data.mode === "pt" ? 0 : 1]}</p></div></article>
- <div class=row><button id=prev ${j ? "" : "disabled"}>← ${t("Voltar", "Back")}</button><button class=solid id=next>${j < 2 ? t("Próximo", "Next") : t("Revisar", "Review")} →</button></div>
- <div class=note><small>${t("Expressão do quadro", "Panel vocabulary")}</small><p class=word><b>${p[2]}</b> · ${p[3]}</p></div><div class=tools>${button("term", "▷ " + p[2])}${button("save", "")}</div></section>`;
+ <div class=row><button id=prev ${j ? "" : "disabled"}>← ${t("Voltar", "Back")}</button><button class=solid id=next>${j < lengthOf(i) - 1 ? t("Próximo", "Next") : t("Revisar", "Review")} →</button></div>
+ <div class=note><small>${t("Expressão do quadro", "Panel vocabulary")}</small><p class=word><b>${p[2]}</b> · ${p[3]}</p></div><div class=tools>${button("term", "▷ " + p[2])}${button("save", "")}</div></section></section>`;
+  const continuous = $("#continuous");
+  continuous.ontoggle = () => {
+    $("#single").hidden = continuous.open;
+    $("#audio").hidden = continuous.open;
+  };
+  continuous.onclick = (e) => {
+    const idx = e.target.dataset.audio;
+    if (idx !== undefined) {
+      const page = b[5 + Number(idx)];
+      data.mode === "pt" ? speak(page[1], "pt-BR") : speak(page[0]);
+    }
+    if (e.target.hash === location.hash) continuous.open = false;
+  };
   $("#mode").onclick = (e) => {
     const mode = e.target.dataset.mode;
     if (!mode) return;
     window.speechSynthesis?.cancel();
     data.mode = mode;
     reader(i, j);
-    $('#mode [aria-pressed=true]').focus({preventScroll:true});
+    $("#continuous").open = continuous.open;
+    $("#mode [aria-pressed=true]").focus({ preventScroll: true });
   };
   if ($("#show"))
     $("#show").onclick = (e) => {
@@ -178,14 +337,19 @@ function reader(i, j) {
   };
   $("#prev").onclick = () => (location.hash = "read/" + i + "/" + (j - 1));
   $("#next").onclick = () =>
-    (location.hash = j === 2 ? "quiz/" + i : "read/" + i + "/" + (j + 1));
+    (location.hash =
+      j === lengthOf(i) - 1 ? "quiz/" + i : "read/" + i + "/" + (j + 1));
 }
 function quiz(i) {
-  data.progress[i] = 3;
+  data.progress[i] = lengthOf(i);
   save();
   let step = 0;
   function ask() {
-    const choices = books[i].slice(5),
+    const choices = [
+        books[i][5],
+        books[i][5 + Math.floor(lengthOf(i) / 2)],
+        books[i].at(-1),
+      ],
       p = choices[step];
     main.innerHTML = `<section class=reader><h2>${title(i)}</h2><div class=quiz><small>${t("Revisão", "Review")} · ${step + 1}/3</small><p>${t("O que significa", "What does")} <b>${p[2]}</b>${t("?", " mean?")}</p><div class=tools>${choices
       .map((a, x) => [a[3], x])
@@ -203,7 +367,7 @@ function quiz(i) {
       if (++step < 3) ask();
       else
         $(".quiz").innerHTML =
-          `<h2>${t("Muito bem!", "Well done!")}</h2><p>${t("Três expressões revisadas.", "Three phrases reviewed.")}</p><a class=btn href="#read/${(i + 1) % 8}/0">${t("Próxima história", "Next story")} →</a>`;
+          `<h2>${t("Muito bem!", "Well done!")}</h2><p>${t("Três expressões revisadas.", "Three phrases reviewed.")}</p><a class=btn href="#read/${nextStory(i)}/0">${t("Próxima história", "Next story")} →</a>`;
     };
   }
   ask();
@@ -227,9 +391,15 @@ function render() {
         render();
       }
     };
-  } else if (page === "read" && /^[0-7]$/.test(a) && /^[0-2]$/.test(c))
+  } else if (
+    page === "read" &&
+    /^\d+$/.test(a) &&
+    books[+a] &&
+    /^\d+$/.test(c) &&
+    +c < lengthOf(+a)
+  )
     reader(+a, +c);
-  else if (page === "quiz" && /^[0-7]$/.test(a)) quiz(+a);
+  else if (page === "quiz" && /^\d+$/.test(a) && books[+a]) quiz(+a);
   else home();
   scrollTo(0, 0);
 }
@@ -241,9 +411,14 @@ $("#lang").onclick = () => {
 onhashchange = render;
 onkeydown = (e) => {
   if (
+    !$("#continuous")?.open &&
     e.target.tagName !== "SELECT" &&
     ["ArrowLeft", "ArrowRight"].includes(e.key)
-  )
-    $(e.key === "ArrowLeft" ? "#prev" : "#next")?.click();
+  ) {
+    const dir = e.key === "ArrowLeft" ? -1 : 1;
+    const rail = e.target.closest(".rail") || $(".rail");
+    if (rail) rail.querySelector('[data-dir="' + dir + '"]').click();
+    else $(dir === -1 ? "#prev" : "#next")?.click();
+  }
 };
 render();

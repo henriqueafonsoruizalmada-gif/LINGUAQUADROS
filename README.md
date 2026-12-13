@@ -1,17 +1,32 @@
 # LínguaQuadros
 
-[Abrir LínguaQuadros no GitHub Pages](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
+[Abrir a biblioteca bilíngue](https://henriqueafonsoruizalmada-gif.github.io/LINGUAQUADROS/)
 
-Escolha uma capa no carrossel. Em Legendas, use English para praticar sem tradução, Ambos para comparar as frases, ou Português (BR) para começar pelo idioma familiar. Salve expressões para revisá-las na estante. As setas do teclado também mudam de quadro.
+A estante reúne **160 contos curtos completos** em português brasileiro e inglês. Há 20 títulos por gênero, com fantasia, magia, clássicos, romance, esporte, ficção científica, mistério e cotidiano. Cada gênero tem seu próprio carrossel.
 
-Oito histórias de três quadros com arte gerada por IA e textos bilíngues. Quatro HQs em cores e quatro histórias originais em estilo mangá, com leitura sequencial da esquerda para a direita. Níveis A1, A2 e B1 indicativos. O curioso caso de Benjamin Button é uma adaptação livre do conto de 1922 de F. Scott Fitzgerald, com texto e tradução novos. As demais histórias são originais. Harry Potter e O Senhor dos Anéis têm links para os sites oficiais, sem reprodução das obras. A seção de páginas pessoais aceita arquivos JPG, PNG e WebP autorizados em ordem de nome, sem envio ao servidor, OCR ou tradução.
+## Escolha a dificuldade
 
-A voz depende dos idiomas instalados e do serviço de síntese do navegador. O progresso, o idioma e as expressões ficam no armazenamento local da origem. Limpar os dados do site apaga essas preferências. Imagens pessoais são temporárias e deixam de estar disponíveis ao recarregar.
+| Aba | Nível estimado | Histórias |
+| --- | --- | ---: |
+| Todas | Acervo completo, limpa os filtros | 160 |
+| Básico | A1 e A2 | 54 |
+| Intermediário | B1 e B2 | 58 |
+| Avançado | C1 | 48 |
+
+Os níveis são orientativos, definidos pelo vocabulário, sintaxe e complexidade da narrativa. A seleção se aplica à capa em destaque, às estantes, ao vocabulário visível e às recomendações. Links diretos continuam permitindo abrir uma história específica. Para recuperar todos os títulos e termos salvos, toque em Todas.
+
+## Como ler
+
+Escolha uma capa. Em Legendas, use English para praticar sem tradução, Ambos para comparar as frases ou Português (BR) para começar pelo idioma familiar. Navegue quadro a quadro ou abra “Ler a história inteira” para ver o texto corrido. Cada trecho tem narração por síntese de voz. No modo quadro a quadro, guarde expressões para revisá-las na estante e use a barra de progresso para pular entre cenas. Ao terminar, revise três expressões e siga para outra obra do gênero.
+
+As oito histórias iniciais foram ampliadas e mantêm suas ilustrações sequenciais. Cada conto novo usa uma ilustração temática gerada por IA que acompanha todos os seus trechos. Os carrosséis de mangá usam arte nesse estilo e leitura ocidental. Os clássicos são recontos livres e episódios com desfecho próprio, com a referência da obra de origem no leitor. Não são edições integrais dos livros.
+
+O áudio depende das vozes disponíveis no aparelho. As escolhas, o progresso e o vocabulário ficam no armazenamento local do navegador. As páginas pessoais autorizadas em JPG, PNG e WebP são lidas localmente em ordem de nome, sem upload nem tradução automática.
 
 ## Desenvolvimento
 
-Execute `python3 -m http.server 8071 --directory docs` e abra http://localhost:8071/. Para testar, use Python com Playwright e Chromium instalado em /usr/bin/chromium e rode `python3 test.py`. Para a versão pública, configure URL com o endereço completo incluindo a barra final.
-
-Os textos estão em docs/books.js, a interface em docs/app.js e docs/style.css. Cada folha de ilustrações contém quatro linhas de três cenas, apresentadas por posicionamento CSS. O site estático é publicado na raiz da branch gh-pages a partir da árvore docs da main.
-
-Para criar uma cópia HTML independente com imagens embutidas, execute `python3 standalone.py LinguaQuadros.html`. A abertura de arquivos locais e a persistência dependem do navegador.
+- Os textos de origem estão em `collection/originals.json` e `collection/0.json` a `7.json`. Os oito índices antigos permanecem estáveis. Cada coleção adicional contém 19 histórias na ordem das capas, da segunda posição até a vigésima da respectiva folha WebP.
+- Execute `python3 build.py` para validar as contagens, os títulos, os trechos e o vocabulário e obter `docs/books.js`. Preserve a ordem dos títulos e trechos ao editar para não deslocar marcadores.
+- Rode `python3 -m http.server 8071 --directory docs`. Visite http://localhost:8071/ e execute `python3 test.py` com Playwright para Python e Chromium em /usr/bin/chromium. Para testar a versão publicada, defina URL com o endereço completo incluindo a barra final.
+- Para gerar um HTML independente, execute `python3 standalone.py LinguaQuadros.html`. A abertura de arquivos locais depende do navegador.
+- O GitHub Pages serve a raiz da branch gh-pages, que recebe apenas o conteúdo de docs. O repositório principal mantém as fontes e testes.
